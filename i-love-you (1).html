@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I love you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#c62d2e;
+    --ink:#1a1a1a;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    background:#ffffff;
+    overflow:hidden;
+  }
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Itim', cursive;
+  }
+
+  .stage{
+    position:relative;
+    width:min(88vw, 380px);
+    aspect-ratio: 360 / 420;
+  }
+
+  .heart-wrap{
+    position:absolute;
+    inset:0;
+  }
+
+  /* ---- the three clickable words ---- */
+  .word-slot{
+    position:absolute;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+  #slot-i{ left:20.21%; top:30.95%; width:36.11%; height:30.95%; }
+  #slot-love{ left:43.68%; top:30.95%; width:36.11%; height:30.95%; }
+  #slot-you{ left:31.94%; top:46.43%; width:36.11%; height:30.95%; }
+
+  .word-shape{
+    position:absolute;
+    inset:0;
+    background:var(--red);
+    border-radius:50%;
+    transform:scale(0);
+    transition: transform .6s cubic-bezier(.34,1.56,.64,1), opacity .4s ease;
+    z-index:1;
+  }
+  #slot-you .word-shape{
+    border-radius:6%;
+    transform:scale(0) rotate(45deg);
+  }
+  .word-slot.active .word-shape{
+    transform:scale(1);
+  }
+  #slot-you.active .word-shape{
+    transform:scale(1) rotate(45deg);
+  }
+
+  .word-text{
+    position:relative;
+    z-index:2;
+    white-space:nowrap;
+    color:var(--ink);
+    text-shadow: 3px 4px 6px rgba(0,0,0,.18);
+    transition: color .3s ease, opacity .4s ease .1s, transform .4s ease .1s;
+    user-select:none;
+  }
+  #slot-i .word-text{
+    color:var(--red);
+    font-size:clamp(26px, 9vw, 38px);
+  }
+  #slot-love .word-text{
+    font-size:clamp(46px, 15vw, 70px);
+  }
+  #slot-you .word-text{
+    font-size:clamp(50px, 16.5vw, 76px);
+  }
+  .word-slot.active .word-text{
+    opacity:0;
+    transform:scale(.6);
+  }
+
+  /* ---- clean final heart silhouette, masks the seams of the 3 pieces ---- */
+  .final-heart{
+    position:absolute;
+    left:18%;
+    top:29%;
+    width:64%;
+    height:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transform:scale(.82);
+    transition: opacity .45s ease, transform .5s cubic-bezier(.34,1.56,.64,1);
+    pointer-events:none;
+    z-index:3;
+    filter: drop-shadow(3px 5px 6px rgba(0,0,0,.18));
+  }
+  .final-heart svg{
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  .heart-wrap.merged .final-heart{
+    opacity:1;
+    transform:scale(1);
+  }
+  .heart-wrap.merged .word-shape{
+    opacity:0;
+  }
+
+  .hint{
+    position:absolute;
+    left:4%;
+    top:89%;
+    margin:0;
+    font-family:'Itim', cursive;
+    font-size:clamp(12px,3.4vw,15px);
+    color:#cfcfcf;
+    user-select:none;
+  }
+
+  .stage.complete .word-slot{
+    cursor:default;
+  }
+
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.05); }
+  }
+  .heart-pulse{
+    animation: pulse 2.1s ease-in-out infinite;
+  }
+
+  /* ---- confetti hearts ---- */
+  .confetti-layer{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:50;
+  }
+  .confetti-heart{
+    position:absolute;
+    bottom:-40px;
+    will-change:transform, opacity;
+    animation-name: floatUp;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+  }
+  @keyframes floatUp{
+    0%{
+      transform: translate(0,0) rotate(0deg) scale(var(--s));
+      opacity:0;
+    }
+    10%{
+      opacity:1;
+    }
+    100%{
+      transform: translate(var(--dx), -100vh) rotate(var(--rot)) scale(var(--s));
+      opacity:0;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="stage" id="stage">
+    <div class="heart-wrap" id="heartWrap">
+      <div class="word-slot" id="slot-i" data-slot="i">
+        <span class="word-shape"></span>
+        <span class="word-text">I</span>
+      </div>
+      <div class="word-slot" id="slot-love" data-slot="love">
+        <span class="word-shape"></span>
+        <span class="word-text">love</span>
+      </div>
+      <div class="word-slot" id="slot-you" data-slot="you">
+        <span class="word-shape"></span>
+        <span class="word-text">you</span>
+      </div>
+
+      <div class="final-heart" id="finalHeart">
+        <svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50,88 C20,65 0,45 0,25 C0,8 15,0 28,0 C38,0 47,6 50,16
+                   C53,6 62,0 72,0 C85,0 100,8 100,25 C100,45 80,65 50,88 Z"
+                fill="var(--red)"/>
+        </svg>
+      </div>
+    </div>
+    <p class="hint">(Click on words)</p>
+  </div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const heartWrap = document.getElementById('heartWrap');
+  const slots = Array.from(document.querySelectorAll('.word-slot'));
+  let completed = false;
+  let loopRunning = false;
+
+  slots.forEach(slot => {
+    slot.addEventListener('click', () => {
+      if(completed) return;
+      if(slot.classList.contains('active')) return;
+      slot.classList.add('active');
+      checkComplete();
+    });
+  });
+
+  function checkComplete(){
+    const allActive = slots.every(s => s.classList.contains('active'));
+    if(allActive){
+      completed = true;
+      stage.classList.add('complete');
+      formHeart();
+      stage.addEventListener('click', () => { if(completed) burst(20); });
+    }
+  }
+
+  function formHeart(){
+    setTimeout(()=>{
+      heartWrap.classList.add('merged');
+      heartWrap.classList.add('heart-pulse');
+      burst(36);
+      if(!loopRunning){
+        loopRunning = true;
+        setTimeout(loopCycle, 2600);
+      }
+    }, 480);
+  }
+
+  function deconstructHeart(){
+    heartWrap.classList.remove('heart-pulse');
+    heartWrap.classList.remove('merged');
+    setTimeout(()=>{
+      slots.forEach(s => s.classList.remove('active'));
+    }, 420);
+  }
+
+  function loopCycle(){
+    // currently formed -> hold, then deconstruct -> hold as words, then reform
+    deconstructHeart();
+    setTimeout(()=>{
+      slots.forEach(s => s.classList.add('active'));
+      setTimeout(()=>{
+        heartWrap.classList.add('merged');
+        heartWrap.classList.add('heart-pulse');
+        burst(30);
+        setTimeout(loopCycle, 2600);
+      }, 480);
+    }, 420 + 1500);
+  }
+
+  const colors = ['#c62d2e','#e25c6b','#ff8fab','#d6336c','#9c2bcb','#ff4d6d'];
+
+  function burst(count){
+    const layer = document.createElement('div');
+    layer.className='confetti-layer';
+    document.body.appendChild(layer);
+
+    for(let i=0;i<count;i++){
+      const heart = document.createElement('div');
+      heart.className='confetti-heart';
+      const size = 14 + Math.random()*22;
+      heart.style.left = (Math.random()*100)+'vw';
+      heart.style.setProperty('--dx', (Math.random()*160-80)+'px');
+      heart.style.setProperty('--rot', (Math.random()*360-180)+'deg');
+      heart.style.setProperty('--s', (0.6+Math.random()*1).toFixed(2));
+      heart.style.animationDuration = (2.2 + Math.random()*1.8)+'s';
+      heart.style.animationDelay = (Math.random()*0.6)+'s';
+      heart.innerHTML = heartSVG(size, colors[Math.floor(Math.random()*colors.length)]);
+      layer.appendChild(heart);
+    }
+    setTimeout(()=>{ layer.remove(); }, 5200);
+  }
+
+  function heartSVG(size, color){
+    return `<svg width="${size}" height="${size}" viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg">
+      <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.6,0,8.4
+      c0,8.6,16,21.2,16,21.2s16-12.6,16-21.2C32,3.6,28.2,0,23.6,0z" fill="${color}"/>
+    </svg>`;
+  }
+</script>
+</body>
+</html>
